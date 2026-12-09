@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solar Size Calculator v6.2 - Mobile + PDF</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+body{margin:0;background:#f1f5f9;color:#0f172a;padding:12px}
+.container{max-width:520px;margin:0 auto}
+.header{background:linear-gradient(135deg,#0f766e,#0ea5e9);color:#fff;padding:18px;border-radius:16px;margin-bottom:12px}
+.header h1{margin:0;font-size:22px;line-height:1.2}
+.header p{margin:6px 0 0;font-size:13px;opacity:.9}
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.card h2{margin:0 0 12px;font-size:16px}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
+input,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;background:#fff}
+input:focus,select:focus{outline:2px solid #0ea5e9;border-color:#0ea5e9}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.kpi{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px}
+.kpi small{color:#64748b;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.kpi b{display:block;font-size:18px;margin-top:4px;color:#0f172a}
+.kpi span{display:block;font-size:12px;color:#64748b;margin-top:2px}
+.kpi.green{background:#ecfdf5;border-color:#a7f3d0}
+.kpi.blue{background:#eff6ff;border-color:#bfdbfe}
+.kpi.amber{background:#fffbeb;border-color:#fde68a}
+.verdict{padding:14px;border-radius:12px;font-weight:700;font-size:15px;line-height:1.4;margin-top:12px}
+.v-good{background:#dcfce7;color:#166534}
+.v-caution{background:#fef9c3;color:#854d0e}
+.v-bad{background:#fee2e2;color:#991b1b}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+th,td{padding:8px 6px;border-bottom:1px solid #e2e8f0;text-align:left}
+th{background:#f8fafc}
+td:last-child,th:last-child{text-align:right}
+.btn{width:100%;padding:14px;border:0;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;margin-top:10px}
+.btn-primary{background:#0f766e;color:#fff}
+.btn-dark{background:#0f172a;color:#fff}
+.btn-outline{background:#fff;border:1px solid #cbd5e1;color:#0f172a}
+.btn:active{transform:scale(.98)}
+.small{font-size:12px;color:#64748b;line-height:1.5}
+.footer{text-align:center;font-size:11px;color:#94a3b8;padding:10px}
+details{font-size:13px}
+details summary{cursor:pointer;font-weight:600;padding:8px 0}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="header">
+<h1>☀️ Solar Size Calculator</h1>
+<p>Find your right system size, cost & payback — before you talk to any installer. v6.2</p>
+</div>
+
+<div class="card">
+<h2>1. Your Usage</h2>
+<label>Monthly Usage (kWh / month)</label>
+<input type="number" id="kwh" value="900">
+<label>Monthly TNB Bill (RM / month)</label>
+<input type="number" id="bill" value="450">
+<label>Do you want to cover how much of your bill?</label>
+<select id="coverage">
+<option value="1">100% - Full coverage</option>
+<option value="0.85">85% - Recommended (avoid over-export)</option>
+<option value="0.7">70% - Budget option</option>
+</select>
+</div>
+
+<div class="card">
+<h2>2. Your Roof & Location</h2>
+<div class="row">
+<div><label>Roof Type</label><select id="roof"><option value="1">Concrete Tile (Good)</option><option value="0.97">Metal Deck</option><option value="0.95">Asbestos / Old</option></select></div>
+<div><label>Roof Direction</label><select id="direction"><option value="1">South (Best)</option><option value="0.97">South-East / South-West</option><option value="0.92">East / West</option><option value="0.85">North</option></select></div>
+</div>
+<label>State</label>
+<select id="state"><option value="4.5">Selangor / KL - 4.5 sun hours</option><option value="4.6">Penang / Kedah / Perlis - 4.6</option><option value="4.4">Perak - 4.4</option><option value="4.3">Johor / Melaka / N.Sembilan - 4.3</option><option value="4.2">Pahang / Terengganu / Kelantan - 4.2</option><option value="4.7">Sabah / Sarawak - 4.7</option></select>
+<label>Shading</label>
+<select id="shading"><option value="1">No shading</option><option value="0.95">A little shading</option><option value="0.88">Heavy shading</option></select>
+</div>
+
+<div class="card">
+<h2>3. System & Price Assumptions</h2>
+<div class="row">
+<div><label>Panel Watt (W)</label><input type="number" id="panelW" value="400"></div>
+<div><label>Price per kW (RM)</label><input type="number" id="priceKw" value="4200"></div>
+</div>
+<div class="row">
+<div><label>System Loss %</label><input type="number" id="loss" value="14"></div>
+<div><label>Yearly Price Increase %</label><input type="number" id="tariffUp" value="3"></div>
+</div>
+<label>NEM Export Rate (RM / kWh)</label>
+<input type="number" id="nem" value="0.35" step="0.01">
+<details><summary>Advanced - Installer Quotes Comparison</summary>
+<label>Installer A - Total Quote (RM) - optional</label><input type="number" id="quoteA" placeholder="e.g. 31000">
+<label>Installer B - Total Quote (RM) - optional</label><input type="number" id="quoteB" placeholder="e.g. 28500">
+<label>Your Name (for PDF)</label><input type="text" id="custName" placeholder="e.g. Ahmad - Batu Gajah">
+<label>Installer Name (for PDF)</label><input type="text" id="installerName" placeholder="e.g. ABC Solar Sdn Bhd">
+</details>
+</div>
+
+<div class="card">
+<h2>📊 Your Result</h2>
+<div id="result"></div>
+<div id="kpis"></div>
+<div id="verdict"></div>
+
+<div id="breakdown"></div>
+
+<button class="btn btn-primary" onclick="downloadFullPDF()">📄 Download Full PDF Report (3 Pages)</button>
+<button class="btn btn-dark" onclick="downloadOnePagePDF()">⚡ Download 1-Page Quick Quote</button>
+<button class="btn btn-outline" onclick="saveData()">💾 Save My Data</button>
+<button class="btn btn-outline" onclick="clearData()">🗑️ Clear Saved / Reset</button>
+<p class="small">Your data is saved only in this browser. No one else can see it. Perfect for sharing 1 link to many buyers.</p>
+</div>
+
+<div class="card">
+<h2>How to use this?</h2>
+<p class="small">1. Enter your kWh from TNB bill.<br>2. Check your ideal system size.<br>3. Compare with installer quote. If installer quote is >15% higher than our estimate, ask why.<br>4. Download PDF and keep as proof before signing.</p>
+</div>
+
+<div class="footer">Solar Size Calculator v6.2 • For education only. Final design by certified installer. • Prices are estimates.</div>
+</div>
+
+<script>
+function fmtMoney(n){return "RM "+Number(n).toLocaleString("en-MY",{maximumFractionDigits:0})}
+function calc(){
+  const kwh=parseFloat(document.getElementById("kwh").value)||0;
+  const bill=parseFloat(document.getElementById("bill").value)||0;
+  const coverage=parseFloat(document.getElementById("coverage").value);
+  const roof=parseFloat(document.getElementById("roof").value);
+  const dir=parseFloat(document.getElementById("direction").value);
+  const sun=parseFloat(document.getElementById("state").value);
+  const shading=parseFloat(document.getElementById("shading").value);
+  const panelW=parseFloat(document.getElementById("panelW").value)||400;
+  const priceKw=parseFloat(document.getElementById("priceKw").value)||4200;
+  const loss=parseFloat(document.getElementById("loss").value)||14;
+  const tariffUp=parseFloat(document.getElementById("tariffUp").value)||3;
+  const nem=parseFloat(document.getElementById("nem").value)||0.35;
+  const quoteA=parseFloat(document.getElementById("quoteA").value)||0;
+  const quoteB=parseFloat(document.getElementById("quoteB").value)||0;
+
+  const effSun = sun * roof * dir * shading * (1 - loss/100);
+  const dailyNeed = (kwh * coverage) / 30;
+  const sizeKw = dailyNeed / effSun;
+  const panels = Math.ceil(sizeKw*1000/panelW);
+  const realSizeKw = panels*panelW/1000;
+  const estCost = realSizeKw*priceKw;
+  const monthlyGen = realSizeKw*effSun*30;
+  const selfUse = Math.min(monthlyGen, kwh*coverage)*0.7;
+  const exportKwh = monthlyGen - selfUse;
+  const avgRate = bill>0 && kwh>0 ? bill/kwh : 0.55;
+  const monthlySaving = (selfUse*avgRate)+(exportKwh*nem);
+  const yearlySaving = monthlySaving*12;
+  const payback = yearlySaving>0 ? estCost/yearlySaving : 0;
+  const paybackText = payback.toFixed(2)+" yrs";
+  const breakEvenLabel = "Year "+Math.ceil(payback)+" break-even";
+  let totalSaving25=0, curRate=avgRate;
+  for(let y=1;y<=25;y++){ totalSaving25 += monthlyGen*12*curRate*0.85; curRate*= (1+tariffUp/100); }
+  const netProfit25 = totalSaving25 - estCost;
+  return {kwh,bill,coverage,roof,dir,sun,shading,panelW,priceKw,loss,tariffUp,nem,quoteA,quoteB,effSun,sizeKw,panels,realSizeKw,estCost,monthlyGen,monthlySaving,yearlySaving,payback,paybackText,breakEvenLabel,netProfit25,avgRate,totalSaving25};
+}
+function render(){
+  const m=calc();
+  document.getElementById("kpis").innerHTML=`
+  <div class="kpi-grid">
+    <div class="kpi blue"><small>System Size</small><b>${m.panels} panels</b><span>${m.realSizeKw.toFixed(2)} kW</span></div>
+    <div class="kpi green"><small>Est. Cost</small><b>${fmtMoney(m.estCost)}</b><span>RM ${m.priceKw.toLocaleString()}/kW</span></div>
+    <div class="kpi amber"><small>Payback</small><b>${m.paybackText}</b><span>${m.breakEvenLabel}</span></div>
+    <div class="kpi green"><small>25-Yr Net Profit</small><b>${fmtMoney(m.netProfit25)}</b><span>After cost</span></div>
+  </div>`;
+  let vClass="v-good", vText="✅ GOOD DEAL - Worth it!";
+  if(m.payback>9) {vClass="v-caution"; vText="⚠️ CAUTION - Payback quite long. Check price or size.";}
+  if(m.payback>12) {vClass="v-bad"; vText="❌ TOO EXPENSIVE - Get another quote. Payback >12 years.";}
+  if(m.payback<6) vText="✅ EXCELLENT - Fast payback, very good deal!";
+  document.getElementById("verdict").innerHTML=`<div class="verdict ${vClass}">${vText}<br><span style="font-weight:400;font-size:13px">You generate ~${m.monthlyGen.toFixed(0)} kWh/month, save ~${fmtMoney(m.monthlySaving)}/month.</span></div>`;
+  let qHtml="";
+  if(m.quoteA>0||m.quoteB>0){
+    qHtml=`<table><tr><th>Quote Check</th><th>Price</th></tr>`;
+    if(m.quoteA>0){ const diff=((m.quoteA-m.estCost)/m.estCost*100); qHtml+=`<tr><td>Installer A</td><td>${fmtMoney(m.quoteA)} (${diff>0?"+":""}${diff.toFixed(1)}%)</td></tr>`; }
+    if(m.quoteB>0){ const diff=((m.quoteB-m.estCost)/m.estCost*100); qHtml+=`<tr><td>Installer B</td><td>${fmtMoney(m.quoteB)} (${diff>0?"+":""}${diff.toFixed(1)}%)</td></tr>`; }
+    qHtml+=`</table><p class="small">Our fair estimate: ${fmtMoney(m.estCost)}. If quote is >15% higher, ask installer why.</p>`;
+  }
+  document.getElementById("breakdown").innerHTML=qHtml;
+}
+function saveData(){
+  const ids=["kwh","bill","coverage","roof","direction","state","shading","panelW","priceKw","loss","tariffUp","nem","quoteA","quoteB","custName","installerName"];
+  const d={}; ids.forEach(id=>d[id]=document.getElementById(id).value);
+  localStorage.setItem("solarCalcV62",JSON.stringify(d));
+  alert("Saved! Your data will stay even after refresh.");
+}
+function clearData(){ localStorage.removeItem("solarCalcV62"); location.reload(); }
+function loadData(){
+  try{ const d=JSON.parse(localStorage.getItem("solarCalcV62")||"null"); if(!d) return; Object.keys(d).forEach(k=>{ const el=document.getElementById(k); if(el) el.value=d[k]; }); }catch(e){}
+}
+document.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",render));
+loadData(); render();
+
+function getHeader(doc){
+  doc.setFillColor(15,118,110); doc.rect(0,0,210,28,"F");
+  doc.setTextColor(255,255,255); doc.setFontSize(16); doc.setFont("helvetica","bold");
+  doc.text("Solar Size Calculator",10,13);
+  doc.setFontSize(9); doc.setFont("helvetica","normal"); doc.text("Independent Size, Cost & Payback Report  |  v6.2",10,20);
+  doc.setFontSize(8); doc.text(new Date().toLocaleDateString("en-MY"),185,13);
+}
+function downloadFullPDF(){
+  const {jsPDF}=window.jspdf; const doc=new jsPDF(); const m=calc();
+  const cust=document.getElementById("custName").value||"Homeowner";
+  const inst=document.getElementById("installerName").value||"—";
+  // PAGE 1
+  getHeader(doc);
+  doc.setTextColor(15,38,61); doc.setFontSize(11); doc.setFont("helvetica","bold"); doc.text("Client: "+cust,10,38);
+  doc.setFontSize(9); doc.setFont("helvetica","normal"); doc.text("Installer to compare: "+inst,10,44);
+  doc.text("Monthly Usage: "+m.kwh+" kWh  |  Monthly Bill: RM "+m.bill+"  |  Coverage: "+(m.coverage*100)+"%",10,50);
+  // KPI - FIXED: 2 lines for payback
+  const kpis=[["System Size",m.panels+" panels ("+m.realSizeKw.toFixed(2)+" kW)"],["Est. System Cost",fmtMoney(m.estCost)],["Payback Period",m.paybackText],["25-Yr Net Profit",fmtMoney(m.netProfit25)]];
+  kpis.forEach((k,i)=>{
+    const kx=10+(i%2)*95, ky=58+Math.floor(i/2)*32;
+    doc.setFillColor(248,250,252); doc.setDrawColor(226,232,240); doc.roundedRect(kx,ky,92,28,2,2,"FD");
+    doc.setFontSize(7); doc.setTextColor(100,116,139); doc.text(k[0].toUpperCase(),kx+8,ky+8);
+    doc.setFontSize(10.5); doc.setTextColor(15,38,61); doc.setFont("helvetica","bold");
+    doc.text(String(k[1]),kx+8,ky+18);
+    doc.setFont("helvetica","normal");
+    if(k[0]==="Payback Period"){
+      doc.setFontSize(7.5); doc.setTextColor(100,116,139);
+      doc.text(String(m.breakEvenLabel),kx+8,ky+24);
+    }
+  });
+  doc.setFontSize(11); doc.setFont("helvetica","bold"); doc.setTextColor(15,38,61); doc.text("Verdict",10,134);
+  doc.setFontSize(10); doc.setFont("helvetica","normal");
+  const verdict = m.payback<9 ? "GOOD DEAL - Worth proceeding. Payback under 9 years." : "CAUTION - Check price/size. Payback is long.";
+  doc.text(doc.splitTextToSize(verdict+" You generate ~"+m.monthlyGen.toFixed(0)+" kWh/month and save ~"+fmtMoney(m.monthlySaving)+"/month.",185),10,141);
+  doc.setFontSize(10); doc.setFont("helvetica","bold"); doc.text("System Breakdown",10,160);
+  doc.setFontSize(9); doc.setFont("helvetica","normal");
+  const rows=[["Panel Watt",m.panelW+" W"],["Effective Sun Hours",m.effSun.toFixed(2)+" hrs/day"],["Monthly Generation",m.monthlyGen.toFixed(0)+" kWh"],["Avg TNB Rate","RM "+m.avgRate.toFixed(3)+"/kWh"],["Price per kW",fmtMoney(m.priceKw)]];
+  let y=166; rows.forEach(r=>{ doc.text(r[0],10,y); doc.text(r[1],120,y); y+=7; });
+  doc.setFontSize(8); doc.setTextColor(100,116,139); doc.text("Page 1 of 3 - For education only. Final design by certified installer.",10,285);
+  // PAGE 2
+  doc.addPage(); getHeader(doc);
+  doc.setTextColor(15,38,61); doc.setFontSize(13); doc.setFont("helvetica","bold"); doc.text("25-Year Cashflow Projection",10,38);
+  doc.setFontSize(9); doc.setFont("helvetica","normal"); doc.text("Assumes tariff increases "+m.tariffUp+"% per year. Panel degrades slowly.",10,44);
+  doc.setFontSize(8); doc.setFont("helvetica","bold"); doc.text("Year",10,54); doc.text("Yearly Saving",50,54); doc.text("Cumulative",110,54); doc.text("Status",160,54);
+  doc.setFont("helvetica","normal"); let yy=60; let cum=-m.estCost; let cur=m.yearlySaving;
+  for(let yr=1;yr<=25;yr++){ cum+=cur; doc.text(String(yr),10,yy); doc.text(fmtMoney(cur),50,yy); doc.text(fmtMoney(cum),110,yy); doc.text(cum>=0?"PROFIT":"Paying back",160,yy); yy+=7.5; cur*= (1+m.tariffUp/100); if(yy>275){ doc.addPage(); yy=20; } }
+  doc.setFontSize(8); doc.setTextColor(100,116,139); doc.text("Page 2 of 3",10,285);
+  // PAGE 3
+  doc.addPage(); getHeader(doc);
+  doc.setTextColor(15,38,61); doc.setFontSize(13); doc.setFont("helvetica","bold"); doc.text("Installer Quote Comparison & Checklist",10,38);
+  doc.setFontSize(10); doc.setFont("helvetica","normal");
+  const qA=m.quoteA>0?fmtMoney(m.quoteA):"Not entered"; const qB=m.quoteB>0?fmtMoney(m.quoteB):"Not entered";
+  doc.text("Our Fair Estimate: "+fmtMoney(m.estCost),10,48);
+  doc.text("Installer A Quote: "+qA,10,56);
+  doc.text("Installer B Quote: "+qB,10,64);
+  doc.setFont("helvetica","bold"); doc.text("Before You Sign - Checklist:",10,78);
+  doc.setFont("helvetica","normal");
+  const checks=["[ ] Ask for panel brand & warranty (25 years)"," [ ] Ask for inverter brand & warranty (10 years)","[ ] Ask for full NEM application included?","[ ] Ask for roof warranty - who pays if leak?","[ ] Ask for total price - hidden fees?","[ ] Get 2nd quote to compare","[ ] Never pay 100% upfront - use milestone payment"];
+  let cy=86; checks.forEach(c=>{ doc.text(c,10,cy); cy+=8; });
+  doc.setFontSize(8); doc.setTextColor(100,116,139); doc.text("Generated by Solar Size Calculator v6.2 - Independent tool. Page 3 of 3",10,285);
+  doc.save("Solar-Report-"+cust.replace(/\s+/g,"-")+".pdf");
+}
+function downloadOnePagePDF(){
+  const {jsPDF}=window.jspdf; const doc=new jsPDF(); const m=calc();
+  getHeader(doc);
+  doc.setTextColor(15,38,61); doc.setFontSize(12); doc.setFont("helvetica","bold"); doc.text("Quick Quote - "+m.panels+" Panels / "+m.realSizeKw.toFixed(2)+" kW",10,38);
+  doc.setFontSize(10); doc.setFont("helvetica","normal");
+  doc.text("Est. Cost: "+fmtMoney(m.estCost)+"  |  Payback: "+m.paybackText+" ("+m.breakEvenLabel+")",10,48);
+  doc.text("Monthly Saving: ~"+fmtMoney(m.monthlySaving)+"  |  25-Yr Net: "+fmtMoney(m.netProfit25),10,55);
+  doc.text("Monthly Generation: ~"+m.monthlyGen.toFixed(0)+" kWh",10,62);
+  doc.setFontSize(9); doc.text("This is an estimate. Confirm with certified installer before signing.",10,75);
+  doc.save("Solar-Quick-Quote.pdf");
+}
+</script>
+</body>
+</html>
